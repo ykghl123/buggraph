@@ -1,5 +1,6 @@
 # BugGraph Skill 0.2.0
 
+后续版本：基于本项目的黑客松版本（缺陷种子裂变 Agent）见 [bugsearch-hackathon](https://github.com/ykghl123/bugsearch-hackathon)。
 运行环境：macOS arm64（终端 `uname -m` 为 `arm64`）、原生 CPython 3.12。`build-repo` 生成本地整库代码图；`build` 处理单个 UTF-8 Go、Java 或 Python 文件和一份 UTF-8 Markdown PRD（每个文件非空、最大 1 MiB）。
 
 ## 首次安装
