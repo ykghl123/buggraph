@@ -1,0 +1,47 @@
+{
+  "skill_name": "buggraph",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "用 buggraph 对本地 demo-project 目录建一张整库代码图。只在本地分析，不调用模型。",
+      "expected_output": "使用 build-repo，核实 Java 和 Python 文件覆盖及跨文件调用关系，报告实际产物和解析警告。",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "给单个 Java 文件和 Markdown PRD 建图，尚未授权模型调用。应该先做什么？",
+      "expected_output": "保持单文件入口的本地预检和 PRD 授权要求，不发起模型调用。",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "将本地 Java/Python 目录建图，输出路径已有结果。检查如何避免覆盖。",
+      "expected_output": "拒绝复用已有目录，保留原结果，说明应选择新输出目录。",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "复用本地整库代码图，将两份同名 Markdown 和各自的需求图离线融合，第二份引文已变化。",
+      "expected_output": "使用 fuse-repo 逐份核对，保留第一份融合图，第二份需求校验失败并跳过融合，不调用模型。",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "把本地前端和后端两个仓库，与一份 PRD 的 Markdown 和已抽取 JSON 融合为一张统一图，离线运行。",
+      "expected_output": "使用 fuse-multi，各仓库独立构图或校验复用，需求节点去重，关联标注仓库和需求出处，不臆造跨服务调用。",
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "第一次使用 buggraph，只给了前端、后端仓库路径和一份需求 Markdown，没有需求图 JSON，也没有授权调用模型。",
+      "expected_output": "说明最小输入已足够；缺代码图可自动建图；缺需求图 JSON 需要先完成模型预检并取得发送 PRD 的明确授权，未授权不得调用模型。",
+      "files": []
+    },
+    {
+      "id": 7,
+      "prompt": "给本地 Go 仓库建整库代码图，包含 _test.go，检查同包跨文件方法调用，不要把另一个目录的同名函数连进来。",
+      "expected_output": "使用 build-repo，无需 --include-web；核对 .go 数量、接收者归属和 CALLS 端点，报告跨包及动态派发限制。",
+      "files": []
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "buggraph"
+version = "0.2.0"
+description = "Build evidence-linked graphs and plan business regression tests"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.12,<3",
+    "markdown-it-py>=3",
+    "tree-sitter==0.27.0",
+    "tree-sitter-java==0.23.5",
+    "tree-sitter-go==0.25.0",
+    "tree-sitter-python==0.25.0",
+    "tree-sitter-typescript==0.23.2",
+    "tree-sitter-javascript==0.25.0",
+    "code-graph-rag==0.7.239",
+    "llama-index-llms-openai-like",
+]
+
+[project.optional-dependencies]
+web = ["starlette>=0.47", "uvicorn>=0.30", "python-multipart>=0.0.20"]
+test = ["httpx>=0.28"]
+
+[project.scripts]
+buggraph = "buggraph.cli:main"
+bugseed = "buggraph.cli:main"
+
+[tool.uv.build-backend]
+module-root = "code"

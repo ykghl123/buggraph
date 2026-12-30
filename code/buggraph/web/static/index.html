@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f6f6">
+  <title>BugSeed · 功能回归工作台</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="sprout" viewBox="0 0 32 32"><path d="M16 26V14M16 17C8 17 5 13 5 7c8 0 11 4 11 10Zm0-4C16 6 21 4 27 4c0 6-4 9-11 9Z"/><circle cx="16" cy="26" r="2"/></symbol>
+    <symbol id="chat" viewBox="0 0 24 24"><path d="M20 14a5 5 0 0 1-5 5h-5l-6 3v-6a5 5 0 0 1-1-3V8a5 5 0 0 1 5-5h7a5 5 0 0 1 5 5Z M8 9h7m-7 4h5"/></symbol>
+    <symbol id="network" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="m10 8-4 7m8-7 4 7M8 18h8"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM13 2v6h6m-10 5h6m-6 4h4"/></symbol>
+    <symbol id="up" viewBox="0 0 24 24"><path d="M12 16V3m-6 6 6-6 6 6M4 15v5h16v-5"/></symbol>
+    <symbol id="go" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  </svg>
+  <header><div class="bar">
+    <div class="brand"><span class="logo"><svg><use href="#sprout"/></svg></span>BugSeed <span>功能回归工作台</span></div>
+    <nav aria-label="工作台视图">
+      <button id="homeTab" aria-pressed="true"><svg><use href="#chat"/></svg>分析问答</button>
+      <button id="graphTab" aria-pressed="false"><svg><use href="#network"/></svg>知识图谱</button>
+    </nav>
+    <div class="status"><i></i><span id="mode">本地模式</span></div>
+  </div></header>
+  <main>
+    <section id="home" class="workspace">
+      <aside class="panel inputs">
+        <div class="panelHead"><h2>分析资料</h2><span id="count" class="pill">0 / 3</span></div>
+        <form id="upload">
+          <fieldset id="fields">
+            <label id="sourceMode" hidden>
+              <span class="fieldTitle">图谱来源</span>
+              <select id="graphMode" aria-label="图谱来源">
+                <option value="upload">上传代码和 PRD 建图</option>
+              </select>
+            </label>
+            <div id="uploadInputs">
+              <div class="fieldTitle"><b>01</b>项目代码</div>
+              <select id="codeEngine" aria-label="代码构图引擎">
+                <option value="cgr">代码构图 · CGR</option>
+                <option value="tree-sitter">代码构图 · Tree-sitter</option>
+              </select>
+              <button id="codeDrop" type="button" class="drop"><svg><use href="#code"/></svg><span>上传代码库<small>ZIP / Java / Python / Go / JS / TS · ≤ 20 MB</small></span><svg><use href="#up"/></svg></button>
+              <input id="sourceFile" type="file" accept=".zip,.java,.py,.go,.ts,.tsx,.js,.jsx,.mjs,.cjs" hidden>
+              <div class="fieldTitle"><b>02</b>需求文档 <button id="paste" type="button" class="link">粘贴 PRD</button></div>
+              <button id="prdDrop" type="button" class="drop"><svg><use href="#file"/></svg><span>上传 PRD<small>Markdown / TXT · ≤ 1 MB</small></span><svg><use href="#up"/></button>
+              <input id="prdFile" type="file" accept=".md,.markdown,.txt" hidden>
+              <div class="fieldTitle"><b>03</b>已知 Bug <button id="importBug" type="button" class="link">导入 JSON</button></div>
+              <input id="bugFile" type="file" accept=".json" hidden>
+              <div class="bugInputs">
+                <input id="title" placeholder="Bug 标题" aria-label="Bug 标题" maxlength="500">
+                <textarea id="expected" placeholder="预期结果" aria-label="预期结果" rows="2"></textarea>
+                <textarea id="actual" placeholder="实际结果" aria-label="实际结果" rows="2"></textarea>
+                <details id="more"><summary>复现步骤与补充信息</summary>
+                  <textarea id="steps" placeholder="复现步骤（可选）" aria-label="复现步骤" rows="2"></textarea>
+                  <textarea id="description" placeholder="补充描述（可选）" aria-label="补充描述" rows="2"></textarea>
+                </details>
+              </div>
+            </div>
+            <div id="cardInputs" hidden>
+              <div class="fieldTitle"><b>01</b>Bug 卡片</div>
+              <textarea id="cardInput" rows="8" maxlength="64000" aria-label="Bug 卡片" aria-describedby="cardFormat"
+                placeholder="粘贴卡片详情链接、卡片编号或正文&#10;&#10;正文示例：&#10;标题：…&#10;复现步骤：…&#10;预期结果：…&#10;实际结果：…"></textarea>
+              <small id="cardFormat">链接示例：<code>https://cards.example.com/issues/demo-space-123</code>。也可只填卡片编号 <code>demo-space-123</code>。链接或编号通过本机已登录的卡片 CLI 只读查询；粘贴正文或 BugSeed JSON 不访问卡片系统。</small>
+            </div>
+          </fieldset>
+          <label id="modelOption" hidden>
+            <input type="checkbox" id="online" autocomplete="off"> <span id="modelLabel">启用模型建图、对齐与分析</span>
+            <small id="notice"></small>
+          </label>
+          <div class="submitRow">
+            <button class="primary" id="start">开始分析 <svg><use href="#go"/></svg></button>
+            <button class="plain" id="resetFields" type="button">清空资料</button>
+          </div>
+        </form>
+      </aside>
+      <article class="panel chatPanel">
+        <div class="panelHead"><h2><svg><use href="#chat"/></svg>分析对话</h2><span class="pill" id="sessionStatus">等待资料</span></div>
+        <div id="conversation" role="log" aria-live="polite">
+          <div id="welcome">
+            <svg class="illustration" viewBox="0 0 340 134" aria-hidden="true">
+              <g stroke-dasharray="4 6" stroke-width="1.6"><path stroke="#76a0e4" d="M12 75H60C110 75 108 56 149 56M100 18V55Q100 75 60 75"/><path stroke="#26a78a" d="M192 56C232 56 226 82 270 82h57M235 65v41h55"/></g>
+              <circle cx="100" cy="18" r="5" fill="#83adff"/><circle cx="290" cy="106" r="4" fill="#2bb095"/>
+              <rect x="38" y="53" width="44" height="44" rx="13" fill="#e7efff"/><use href="#code" x="48" y="63" width="24" height="24" stroke="#3469ce"/>
+              <rect x="254" y="60" width="44" height="44" rx="13" fill="#d6f6ee"/><use href="#file" x="265" y="71" width="22" height="22" stroke="#07816e"/>
+              <circle cx="170" cy="57" r="47" fill="#eff9f6"/><circle cx="170" cy="57" r="36" fill="#103f3e"/><use href="#sprout" x="148" y="35" width="44" height="44" stroke="#a7f4ca"/>
+            </svg>
+            <h1>从一个 Bug，找到回归范围</h1>
+            <p id="intro">上传代码、PRD 和一个已知 Bug。<br>我会关联需求和代码，标出值得复查的方法。</p>
+            <button type="button" id="example" class="secondary">填入一组示例 <svg><use href="#go"/></svg></button>
+          </div>
+          <div id="messages"></div>
+        </div>
+        <div class="composer">
+          <div class="suggestions" id="suggestions"></div>
+          <form id="ask"><textarea id="question" aria-label="向 BugSeed 提问" rows="2" maxlength="1200" placeholder="问问 BugSeed，或输入方法名查找关联…"></textarea><button class="primary" aria-label="发送" id="send"><svg><use href="#go"/></svg></button></form>
+          <small id="hint">Enter 发送 · Shift + Enter 换行　｜　默认只在本机分析，不运行上传的代码</small>
+        </div>
+      </article>
+    </section>
+    <section id="graphs" class="panel" hidden>
+      <div class="graphHead">
+        <div id="tabs"><button data-view="code">代码图谱</button><button data-view="prd">需求图谱</button><button data-view="merged" aria-pressed="true">融合图谱</button></div>
+        <span id="totals"></span>
+        <input id="search" placeholder="搜索方法、需求、文件名…" aria-label="搜索图谱">
+      </div>
+      <div class="graphBody">
+        <div id="graphStage" class="graphStage">
+          <div id="legend" aria-label="图谱图例" hidden>
+            <span class="key-code">代码</span><span class="key-prd">PRD 需求</span><span class="key-cross">跨图候选</span>
+            <span class="key-pending">待审关系</span><span class="key-anchor">定位线索</span><span id="sizeLegend" class="key-size">圆越大越重要</span>
+            <div id="graphFocus" role="group" aria-label="图谱展示范围" hidden>
+              <button type="button" data-layout="overview" aria-pressed="true">全局总览</button>
+              <button type="button" data-layout="neighborhood" aria-pressed="false">节点邻域</button>
+            </div>
+          </div>
+          <div id="canvas">
+            <svg id="graph" aria-label="节点可拖动、画布可缩放的关系图"></svg>
+            <div id="noGraph"><h2>还没有图谱</h2><p>完成一次分析后，可在这里查看三张图。</p><button class="primary" id="back">前往分析问答</button></div>
+          </div>
+          <div id="graphTools" hidden>
+            <span>拖动节点或空白处 · 点击连线查看关系 · 滚轮缩放</span>
+            <div id="zoom" role="group" aria-label="图谱缩放">
+              <button id="minus" aria-label="缩小">−</button><output id="zoomLevel">100%</output>
+              <button id="plus" aria-label="放大">＋</button><button id="fit">适应画布</button>
+            </div>
+          </div>
+        </div>
+        <aside class="inspector"><div id="scope"></div><div id="detail"></div></aside>
+      </div>
+    </section>
+  </main>
+  <dialog id="editor"><form method="dialog">
+    <h2>需求文档</h2><p>支持 Markdown 或纯文本。正文中保留方法名、接口名，有助于关联代码。</p>
+    <textarea id="prdText" rows="13" aria-label="PRD 正文"></textarea>
+    <div><button class="plain" value="cancel">取消</button><button class="primary" value="save">使用这份 PRD</button></div>
+  </form></dialog>
+  <input type="file" accept=".json" id="observations" hidden>
+  <div id="toast" role="alert" hidden></div>
+</body>
+</html>

@@ -1,0 +1,4 @@
+# 仅作模板；请在包外改为获批的模型名和接口基址。
+model = "replace-with-approved-model"
+url = "https://example.invalid/v1"
+api_key_env = "BUGGRAPH_API_KEY"
